@@ -8,7 +8,6 @@ Lightweight & robust for cloud deployment (pure NumPy fallback without heavy tor
 from __future__ import annotations
 
 import json
-import os
 import re
 import numpy as np
 import pandas as pd
@@ -128,14 +127,18 @@ def get_data_summary(query: str) -> str:
         "september": 9, "october": 10, "november": 11, "december": 12,
     }
     for month_name, month_num in month_map.items():
-        if month_name in ql:
-            df = df[df["month"] == month_num]
-            summary_parts.append(f"Month: {month_name.title()}")
+        if re.search(rf"\b{month_name}\b", ql):
+            filtered = df[df["month"] == month_num]
+            if len(filtered) > 0:
+                df = filtered
+                summary_parts.append(f"Month: {month_name.title()}")
             break
 
     surface = df[df["depth_m"] == 0]
     if len(surface) == 0:
         surface = df
+    if len(surface) == 0:
+        return "No matching ARGO records found."
 
     stats = {
         "total_profiles": df["profile_id"].nunique(),
@@ -238,6 +241,6 @@ Provide a clear, scientific answer based on the ARGO data above."""
             max_tokens=1024,
         )
         return response.choices[0].message.content
-    except Exception as e:
+    except Exception:
         # Graceful fallback if Groq API hits rate-limit or network issue
         return _generate_offline_expert_answer(query, results, data_summary)

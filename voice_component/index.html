@@ -43,10 +43,10 @@
       border-color: #f87171 !important;
       animation: pulse 1s infinite alternate;
     }
-    @keyframes pulse {
-      0%   { transform: scale(1); box-shadow: 0 0 0 rgba(239, 68, 68, 0.4); }
-      100% { transform: scale(1.12); box-shadow: 0 0 16px rgba(239, 68, 68, 0.9); }
+    @media (prefers-reduced-motion: reduce) {
+      .mic-btn.active { animation: none; }
     }
+    .mic-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
     .mic-text {
       display: flex;
       flex-direction: column;
@@ -75,7 +75,7 @@
 </head>
 <body>
   <div class="mic-wrap">
-    <button id="btn" class="mic-btn" onclick="toggleMic()" title="Click to speak (Chrome recommended)">
+    <button type="button" id="btn" class="mic-btn" onclick="toggleMic()" title="Click to speak (Chrome recommended)" aria-label="Toggle voice input">
       🎤
     </button>
     <div class="mic-text">
@@ -97,7 +97,7 @@
     }
 
     window.addEventListener("message", function(event) {
-      if (event.data.type === "streamlit:render") {
+      if (event.data && event.data.type === "streamlit:render") {
         sendMessageToStreamlit("streamlit:setFrameHeight", { height: 60 });
       }
     });
@@ -167,7 +167,13 @@
         }
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (err) {
+        listening = false;
+        document.getElementById('btn').classList.remove('active');
+        document.getElementById('lbl').innerText = "Click mic to speak";
+      }
     }
   </script>
 </body>

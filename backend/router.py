@@ -7,6 +7,7 @@ show the right visualization alongside the LLM answer.
 
 from __future__ import annotations
 
+import re
 
 INTENT_MAP = {
     "temperature": ["temperature", "temp", "sst", "warm", "cold", "heat", "thermal"],
@@ -25,7 +26,7 @@ def classify_intent(query: str) -> str:
     scores = {intent: 0 for intent in INTENT_MAP}
     for intent, keywords in INTENT_MAP.items():
         for kw in keywords:
-            if kw in q:
+            if re.search(rf"\b{re.escape(kw)}\b", q):
                 scores[intent] += 1
     best = max(scores, key=scores.get)
     return best if scores[best] > 0 else "general"
@@ -53,6 +54,6 @@ def extract_month(query: str) -> int:
     }
     q = query.lower()
     for name, num in months.items():
-        if name in q:
+        if re.search(rf"\b{name}\b", q):
             return num
     return 0
