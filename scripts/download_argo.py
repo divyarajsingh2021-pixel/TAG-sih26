@@ -22,10 +22,6 @@ def generate_synthetic_argo_data(n_floats=50, profiles_per_float=20) -> pd.DataF
     np.random.seed(42)
     records = []
 
-    # Indian Ocean bounding box
-    lat_range = (-30, 25)
-    lon_range = (45, 100)
-
     regions = {
         "Arabian Sea":      {"lat": (5, 25),  "lon": (55, 75)},
         "Bay of Bengal":    {"lat": (5, 22),  "lon": (80, 100)},

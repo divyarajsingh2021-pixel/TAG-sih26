@@ -40,12 +40,12 @@ def build_profile_summaries(df: pd.DataFrame) -> list[dict]:
             f"salinity {deep['salinity_psu']:.2f} PSU."
         )
         summaries.append({
-            "profile_id": profile_id,
-            "float_id": surface["float_id"],
-            "region": surface["region"],
+            "profile_id": str(profile_id),
+            "float_id": str(surface["float_id"]),
+            "region": str(surface["region"]),
             "date": str(surface["date"])[:10],
-            "latitude": surface["latitude"],
-            "longitude": surface["longitude"],
+            "latitude": float(surface["latitude"]),
+            "longitude": float(surface["longitude"]),
             "text": text,
         })
     return summaries
