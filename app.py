@@ -14,6 +14,8 @@ try:
 except (ImportError, OSError):
     pass
 
+import html
+import json
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -604,8 +606,8 @@ with col_left:
     # Chat Messages Stream
     chat_html = '<div class="chat-stream">'
     for msg in st.session_state.messages:
-        content = msg["content"].replace("\n", "<br>")
-        t = msg.get("time", "")
+        content = html.escape(str(msg["content"])).replace("\n", "<br>")
+        t = html.escape(str(msg.get("time", "")))
         if msg["role"] == "user":
             chat_html += f'<div class="user-bubble">🧑 {content}<div class="time-stamp">{t}</div></div>'
         else:
@@ -679,14 +681,15 @@ with col_left:
         st.session_state.speak_text = ""
         spk_clean = re.sub(r"[*#_`>\[\]]", "", spk_raw)
         spk_clean = re.sub(r"https?://\S+", "", spk_clean)
-        spk_clean = spk_clean.replace("\\", "").replace('"', '\\"').replace("'", "\\'").replace("\n", " ").strip()
+        spk_clean = spk_clean.replace("\n", " ").strip()
+        spk_js = json.dumps(spk_clean[:380]).replace("</", "<\\/")
         tts_script = f"""
         <script>
         (function() {{
             const win = window.parent || window;
             if (win.speechSynthesis) {{
                 win.speechSynthesis.cancel();
-                var u = new SpeechSynthesisUtterance("{spk_clean[:380]}");
+                var u = new SpeechSynthesisUtterance({spk_js});
                 u.rate = 1.05; u.pitch = 1.0; u.lang = 'en-US';
                 win.speechSynthesis.speak(u);
             }}
