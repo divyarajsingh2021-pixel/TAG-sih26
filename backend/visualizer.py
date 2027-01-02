@@ -86,6 +86,7 @@ def plot_temperature_profile(region: str = "All", month: int = 0) -> go.Figure:
         return go.Figure()
 
     avg = df.groupby("depth_m")["temperature_c"].agg(["mean", "std"]).reset_index()
+    avg["std"] = avg["std"].fillna(0)
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(
@@ -130,6 +131,7 @@ def plot_salinity_profile(region: str = "All", month: int = 0) -> go.Figure:
         return go.Figure()
 
     avg = df.groupby("depth_m")["salinity_psu"].agg(["mean", "std"]).reset_index()
+    avg["std"] = avg["std"].fillna(0)
 
     fig = go.Figure()
     fig.add_trace(go.Scatter(
@@ -175,7 +177,9 @@ def plot_sst_timeseries(region: str = "All") -> go.Figure:
     monthly = surface.groupby("month")["temperature_c"].mean().reset_index()
     month_names = ["Jan","Feb","Mar","Apr","May","Jun",
                    "Jul","Aug","Sep","Oct","Nov","Dec"]
-    monthly["month_name"] = monthly["month"].apply(lambda x: month_names[x-1])
+    monthly["month_name"] = monthly["month"].apply(
+        lambda x: month_names[int(x) - 1] if 1 <= int(x) <= 12 else str(x)
+    )
 
     fig = px.line(
         monthly, x="month_name", y="temperature_c",
